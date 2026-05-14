@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Profile</p>
+            <h1>Update account details</h1>
+        </div>
+        <span class="status-badge {% if request.user.is_verified %}open{% else %}draft{% endif %}">
+            {% if request.user.is_verified %}Verified{% else %}Pending{% endif %}
+        </span>
+    </div>
+    <form method="post" class="card form-card wide">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Save changes</button>
+    </form>
+</section>
+{% endblock %}

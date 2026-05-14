@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Access Restricted | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="card">
+        <p class="eyebrow">Access Restricted</p>
+        <h1>This page is not available right now.</h1>
+        <p class="lead">Results may still be hidden, or your account may not have permission to view this page.</p>
+        <a class="button button-primary" href="{% url 'accounts:dashboard' %}">Back to dashboard</a>
+    </div>
+</section>
+{% endblock %}

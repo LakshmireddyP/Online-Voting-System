@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Candidates | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Candidate Registry</p>
+            <h1>Approve and review candidate accounts</h1>
+        </div>
+        <a href="{% url 'accounts:voter_list' %}">Open voter registry</a>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Candidate ID</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                        <tr>
+                            <td>{{ candidate.full_name }}</td>
+                            <td>{{ candidate.voter_id }}</td>
+                            <td>{{ candidate.email }}</td>
+                            <td>{{ candidate.department|default:"-" }}</td>
+                            <td>
+                                <span class="status-badge {% if candidate.is_verified %}open{% else %}draft{% endif %}">
+                                    {% if candidate.is_verified %}Verified{% else %}Pending{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'accounts:toggle_candidate_verification' candidate.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="button button-ghost">
+                                        {% if candidate.is_verified %}Unverify{% else %}Verify{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">No candidate accounts registered yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

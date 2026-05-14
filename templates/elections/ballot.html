@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Ballot | {{ election.title }}{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Ballot Submission</p>
+            <h1>{{ election.title }}</h1>
+            <p class="lead">Complete every position once. Your vote is locked after submission.</p>
+        </div>
+        <span class="status-badge open">Open</span>
+    </div>
+
+    <form method="post" class="stack">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="message error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+            <section class="card">
+                <h2>{{ field.label }}</h2>
+                {% if field.help_text %}
+                    <p class="muted">{{ field.help_text }}</p>
+                {% endif %}
+                <div class="radio-group">
+                    {{ field }}
+                </div>
+                {% if field.errors %}
+                    <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+            </section>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Submit ballot</button>
+    </form>
+</section>
+{% endblock %}

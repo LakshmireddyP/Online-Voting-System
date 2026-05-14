@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}BallotHub{% endblock %}
+
+{% block content %}
+<section class="hero-card landing">
+    <div class="hero-copy">
+        <p class="eyebrow">Online Election Platform</p>
+        <h1>Build trustworthy digital voting workflows from registration to result publication.</h1>
+        <p class="lead">BallotHub handles voter onboarding, candidate management, timed election windows, ballot submission, and traceable admin activity.</p>
+        <div class="action-group">
+            {% if request.user.is_authenticated %}
+                <a class="button button-primary" href="{% url 'accounts:dashboard' %}">Open dashboard</a>
+            {% else %}
+                <a class="button button-primary" href="{% url 'accounts:register' %}">Register to vote</a>
+                <a class="button button-ghost" href="{% url 'accounts:login' %}">Administrator login</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="feature-stack">
+        <div class="glass-card">
+            <strong>1. Registration & verification</strong>
+            <p>Collect voter identity details and approve legitimate voters before polls open.</p>
+        </div>
+        <div class="glass-card">
+            <strong>2. Controlled ballot windows</strong>
+            <p>Publish elections, define start and end times, and prevent duplicate voting.</p>
+        </div>
+        <div class="glass-card">
+            <strong>3. Audit-ready operations</strong>
+            <p>Track election creation, voter approval changes, and ballot submissions with timestamped logs.</p>
+        </div>
+    </div>
+</section>
+
+<section class="grid three-up">
+    <div class="card">
+        <div class="section-head">
+            <h2>Open elections</h2>
+        </div>
+        {% for election in open_elections %}
+            <article class="list-row compact">
+                <div>
+                    <strong>{{ election.title }}</strong>
+                    <p>{{ election.description|truncatechars:85 }}</p>
+                </div>
+                <span class="status-badge open">Open</span>
+            </article>
+        {% empty %}
+            <p class="muted">No election is live right now.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="section-head">
+            <h2>Scheduled</h2>
+        </div>
+        {% for election in upcoming_elections %}
+            <article class="list-row compact">
+                <div>
+                    <strong>{{ election.title }}</strong>
+                    <p>Starts {{ election.start_time|date:"M d, Y H:i" }}</p>
+                </div>
+                <span class="status-badge scheduled">Scheduled</span>
+            </article>
+        {% empty %}
+            <p class="muted">No scheduled elections yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="section-head">
+            <h2>Closed</h2>
+        </div>
+        {% for election in closed_elections %}
+            <article class="list-row compact">
+                <div>
+                    <strong>{{ election.title }}</strong>
+                    <p>Ended {{ election.end_time|date:"M d, Y H:i" }}</p>
+                </div>
+                <span class="status-badge closed">Closed</span>
+            </article>
+        {% empty %}
+            <p class="muted">Closed elections will appear here.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

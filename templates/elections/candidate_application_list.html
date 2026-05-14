@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Applications | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Candidate Applications</p>
+            <h1>Review ballot-position applications</h1>
+        </div>
+    </div>
+
+    <div class="card stack">
+        {% for application in applications %}
+            <article class="list-row">
+                <div>
+                    <h2>{{ application.display_name }}</h2>
+                    <p>{{ application.position.title }} | {{ application.election.title }}</p>
+                    <p class="muted">Applicant: {{ application.applicant.full_name }} | Submitted {{ application.created_at|date:"M d, Y H:i" }}</p>
+                    <p>{{ application.short_bio }}</p>
+                    {% if application.manifesto %}
+                        <details>
+                            <summary>Manifesto</summary>
+                            <p>{{ application.manifesto }}</p>
+                        </details>
+                    {% endif %}
+                </div>
+                <div class="action-group vertical">
+                    <span class="status-badge {{ application.status }}">{{ application.get_status_display }}</span>
+                    {% if application.status == "pending" %}
+                        <form method="post" action="{% url 'elections:candidate_application_approve' application.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="button button-primary">Approve</button>
+                        </form>
+                        <form method="post" action="{% url 'elections:candidate_application_reject' application.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="button button-ghost">Reject</button>
+                        </form>
+                    {% elif application.reviewed_by %}
+                        <p class="muted">Reviewed by {{ application.reviewed_by.full_name }} on {{ application.reviewed_at|date:"M d, Y H:i" }}</p>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="muted">No candidate applications found.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

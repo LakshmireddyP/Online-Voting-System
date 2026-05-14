@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Application | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Candidate Application</p>
+            <h1>Apply for {{ election.title }}</h1>
+            <p class="lead">Submit your candidacy before voting starts. Administrators must approve the application before your name appears on the ballot.</p>
+        </div>
+        <span class="status-badge scheduled">Applications open</span>
+    </div>
+
+    <form method="post" class="card form-card wide">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Submit candidate application</button>
+    </form>
+</section>
+{% endblock %}

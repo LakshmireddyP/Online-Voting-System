@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Results | {{ election.title }}{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Election Results</p>
+            <h1>{{ election.title }}</h1>
+            <p class="lead">Aggregated vote totals by position.</p>
+        </div>
+        <span class="status-badge closed">{{ election.status_label }}</span>
+    </div>
+
+    <div class="stack">
+        {% for result in results %}
+            <section class="card">
+                <div class="section-head">
+                    <h2>{{ result.position.title }}</h2>
+                    <span class="muted">{{ result.total_votes }} total votes</span>
+                </div>
+                {% for row in result.rows %}
+                    <article class="result-row">
+                        <div class="result-meta">
+                            <strong>{{ row.candidate.full_name }}</strong>
+                            <span>{{ row.votes }} vote{{ row.votes|pluralize }} • {{ row.percentage }}%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ row.percentage }}%;"></div>
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="muted">No votes recorded yet.</p>
+                {% endfor %}
+            </section>
+        {% empty %}
+            <section class="message warning">No positions are available for this election.</section>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

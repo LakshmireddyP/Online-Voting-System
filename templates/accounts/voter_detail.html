@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Voter Details | BallotHub{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div>
+        <p class="eyebrow">Voter Review</p>
+        <h1>{{ voter.full_name }}</h1>
+        <p class="lead">Review the full voter registration record before changing verification status.</p>
+    </div>
+    <div class="action-group vertical">
+        <span class="status-badge {% if voter.is_verified %}open{% else %}draft{% endif %}">
+            {% if voter.is_verified %}Verified{% else %}Pending verification{% endif %}
+        </span>
+        <a class="button button-ghost" href="{% url 'accounts:voter_list' %}">Back to voter registry</a>
+        <form method="post" action="{% url 'accounts:toggle_verification' voter.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-primary">
+                {% if voter.is_verified %}Unverify voter{% else %}Verify voter{% endif %}
+            </button>
+        </form>
+    </div>
+</section>
+
+<section class="grid two-up">
+    <div class="card">
+        <div class="section-head">
+            <h2>Personal details</h2>
+        </div>
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">Full name</span>
+                <strong class="detail-value">{{ voter.full_name }}</strong>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Username</span>
+                <strong class="detail-value">{{ voter.username }}</strong>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Voter ID</span>
+                <strong class="detail-value">{{ voter.voter_id }}</strong>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Department</span>
+                <strong class="detail-value">{{ voter.department|default:"-" }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-head">
+            <h2>Contact and account</h2>
+        </div>
+        <div class="details-grid">
+            <div class="detail-item">
+                <span class="detail-label">Email</span>
+                <strong class="detail-value">{{ voter.email }}</strong>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Phone number</span>
+                <strong class="detail-value">{{ voter.phone_number|default:"-" }}</strong>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Registered on</span>
+                <strong class="detail-value">{{ voter.date_joined|date:"M d, Y H:i" }}</strong>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Last login</span>
+                <strong class="detail-value">
+                    {% if voter.last_login %}
+                        {{ voter.last_login|date:"M d, Y H:i" }}
+                    {% else %}
+                        Never
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-head">
+        <h2>Verification summary</h2>
+    </div>
+    <div class="details-grid">
+        <div class="detail-item">
+            <span class="detail-label">Role</span>
+            <strong class="detail-value">{{ voter.get_role_display }}</strong>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Account status</span>
+            <strong class="detail-value">{% if voter.is_active %}Active{% else %}Inactive{% endif %}</strong>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Verification state</span>
+            <strong class="detail-value">{% if voter.is_verified %}Verified{% else %}Pending review{% endif %}</strong>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Votes recorded</span>
+            <strong class="detail-value">{{ voter.votes.count }}</strong>
+        </div>
+    </div>
+</section>
+{% endblock %}

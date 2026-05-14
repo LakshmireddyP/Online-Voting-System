@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Audit Log</p>
+            <h1>Administrative activity history</h1>
+        </div>
+    </div>
+    <div class="card stack">
+        {% for log in logs %}
+            <article class="list-row">
+                <div>
+                    <strong>{{ log.summary }}</strong>
+                    <p>{{ log.action }}{% if log.actor %} • {{ log.actor.full_name }}{% endif %}</p>
+                </div>
+                <span class="muted">{{ log.created_at|date:"M d, Y H:i" }}</span>
+            </article>
+        {% empty %}
+            <p class="muted">No audit entries recorded yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

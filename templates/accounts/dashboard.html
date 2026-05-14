@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | BallotHub{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div>
+        <p class="eyebrow">Voter Dashboard</p>
+        <h1>{{ request.user.full_name }}</h1>
+        <p class="lead">Track open elections, upcoming ballots, and your vote history from one place.</p>
+    </div>
+    <div class="badge-cluster">
+        <span class="status-badge {% if request.user.is_verified %}open{% else %}draft{% endif %}">
+            {% if request.user.is_verified %}Verified voter{% else %}Pending verification{% endif %}
+        </span>
+    </div>
+</section>
+
+{% if not request.user.is_verified %}
+    <section class="message warning">
+        Your account is registered but not yet verified. You can browse published elections, but ballot submission is blocked until an administrator approves your voter profile.
+    </section>
+{% endif %}
+
+<section class="grid two-up">
+    <div class="card">
+        <div class="section-head">
+            <h2>Open elections</h2>
+            <a href="{% url 'elections:list' %}">Browse all</a>
+        </div>
+        {% for election in active_elections %}
+            <article class="list-row">
+                <div>
+                    <h3>{{ election.title }}</h3>
+                    <p>{{ election.description|truncatechars:110 }}</p>
+                </div>
+                <div class="action-group">
+                    <span class="status-badge open">{{ election.status_label }}</span>
+                    <a class="button button-primary" href="{% url 'elections:detail' election.slug %}">View election</a>
+                </div>
+            </article>
+        {% empty %}
+            <p class="muted">No open elections right now.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="section-head">
+            <h2>Upcoming elections</h2>
+        </div>
+        {% for election in upcoming_elections %}
+            <article class="list-row">
+                <div>
+                    <h3>{{ election.title }}</h3>
+                    <p>Starts {{ election.start_time|date:"M d, Y H:i" }}</p>
+                </div>
+                <span class="status-badge scheduled">{{ election.status_label }}</span>
+            </article>
+        {% empty %}
+            <p class="muted">No upcoming elections found.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="grid two-up">
+    <div class="card">
+        <div class="section-head">
+            <h2>Recent past elections</h2>
+        </div>
+        {% for election in past_elections %}
+            <article class="list-row">
+                <div>
+                    <h3>{{ election.title }}</h3>
+                    <p>Closed {{ election.end_time|date:"M d, Y H:i" }}</p>
+                </div>
+                <a href="{% url 'elections:results' election.slug %}" class="button button-ghost">Results</a>
+            </article>
+        {% empty %}
+            <p class="muted">No closed elections yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="section-head">
+            <h2>Your vote history</h2>
+        </div>
+        {% for vote in vote_history %}
+            <article class="list-row compact">
+                <div>
+                    <strong>{{ vote.election.title }}</strong>
+                    <p>{{ vote.position.title }}: {{ vote.candidate.full_name }}</p>
+                </div>
+                <span class="muted">{{ vote.created_at|date:"M d, Y H:i" }}</span>
+            </article>
+        {% empty %}
+            <p class="muted">No ballots submitted yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

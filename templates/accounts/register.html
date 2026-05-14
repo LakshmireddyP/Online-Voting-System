@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Register | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel auth-panel">
+    <div>
+        <p class="eyebrow">Voter Registration</p>
+        <h1>Create your voter account</h1>
+        <p class="lead">Registration captures the identity details administrators use to verify each voter before an election opens.</p>
+    </div>
+    <form method="post" class="card form-card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <p class="field-help">{{ field.help_text }}</p>
+                {% endif %}
+                {% if field.errors %}
+                    <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Submit registration</button>
+    </form>
+</section>
+{% endblock %}

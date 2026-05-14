@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ election.title }} | BallotHub{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div>
+        <p class="eyebrow">Election</p>
+        <h1>{{ election.title }}</h1>
+        <p class="lead">{{ election.description }}</p>
+        <p class="muted">Voting window: {{ election.start_time|date:"M d, Y H:i" }} to {{ election.end_time|date:"M d, Y H:i" }}</p>
+    </div>
+    <div class="action-group vertical">
+        <span class="status-badge {% if election.is_open %}open{% elif election.has_ended %}closed{% elif election.is_published %}scheduled{% else %}draft{% endif %}">
+            {{ election.status_label }}
+        </span>
+        {% if can_vote %}
+            <a class="button button-primary" href="{% url 'elections:ballot' election.slug %}">Cast ballot</a>
+        {% elif user_has_voted %}
+            <span class="message success">Ballot already submitted</span>
+        {% endif %}
+        {% if can_view_results %}
+            <a class="button button-ghost" href="{% url 'elections:results' election.slug %}">View results</a>
+        {% endif %}
+        {% if request.user.is_staff %}
+            <a class="button button-ghost" href="{% url 'elections:edit' election.slug %}">Edit election</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="stack">
+    {% for position in election.positions.all %}
+        <div class="card">
+            <div class="section-head">
+                <div>
+                    <h2>{{ position.title }}</h2>
+                    <p>{{ position.description|default:"Choose one candidate for this position." }}</p>
+                </div>
+                {% if request.user.is_staff %}
+                    <div class="action-group">
+                        <a class="button button-ghost" href="{% url 'elections:position_edit' position.pk %}">Edit position</a>
+                        <a class="button button-ghost" href="{% url 'elections:candidate_add' position.pk %}">Add candidate</a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="candidate-grid">
+                {% for candidate in position.candidates.all %}
+                    <article class="candidate-card">
+                        <div class="candidate-avatar">
+                            {% if candidate.photo_url %}
+                                <img src="{{ candidate.photo_url }}" alt="{{ candidate.full_name }}">
+                            {% else %}
+                                <span>{{ candidate.full_name|slice:":1" }}</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3>{{ candidate.full_name }}</h3>
+                            <p>{{ candidate.short_bio|default:"No short biography provided." }}</p>
+                            {% if candidate.manifesto %}
+                                <details>
+                                    <summary>Manifesto</summary>
+                                    <p>{{ candidate.manifesto }}</p>
+                                </details>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% empty %}
+                    <p class="muted">No candidates added for this position yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% empty %}
+        <section class="message warning">No positions have been added to this election yet.</section>
+    {% endfor %}
+</section>
+{% endblock %}

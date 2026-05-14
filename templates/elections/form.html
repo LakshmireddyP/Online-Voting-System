@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Manage | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Management Form</p>
+            <h1>
+                {% if object %}
+                    Edit {{ object }}
+                {% elif parent_election %}
+                    Add position to {{ parent_election.title }}
+                {% elif parent_position %}
+                    Add candidate to {{ parent_position.title }}
+                {% else %}
+                    Create election
+                {% endif %}
+            </h1>
+        </div>
+    </div>
+
+    <div class="grid two-up">
+        <form method="post" class="card form-card wide">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="form-row">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="error-list">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="button button-primary">Save</button>
+        </form>
+
+        <aside class="card stack">
+            {% if positions %}
+                <div class="section-head">
+                    <h2>Positions</h2>
+                    <a href="{% url 'elections:position_add' object.slug %}">Add position</a>
+                </div>
+                {% for position in positions %}
+                    <article class="list-row compact">
+                        <div>
+                            <strong>{{ position.title }}</strong>
+                            <p>{{ position.candidates.count }} candidate{{ position.candidates.count|pluralize }}</p>
+                        </div>
+                        <a class="button button-ghost" href="{% url 'elections:position_edit' position.pk %}">Open</a>
+                    </article>
+                {% endfor %}
+            {% elif candidates %}
+                <div class="section-head">
+                    <h2>Candidates</h2>
+                    <a href="{% url 'elections:candidate_add' object.pk %}">Add candidate</a>
+                </div>
+                {% for candidate in candidates %}
+                    <article class="list-row compact">
+                        <div>
+                            <strong>{{ candidate.full_name }}</strong>
+                            <p>{{ candidate.short_bio|truncatechars:70 }}</p>
+                        </div>
+                        <a class="button button-ghost" href="{% url 'elections:candidate_edit' candidate.pk %}">Edit</a>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="muted">Save this form to continue configuring related records.</p>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+{% endblock %}

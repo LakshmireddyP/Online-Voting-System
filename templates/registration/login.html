@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Login | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel auth-panel">
+    <div>
+        <p class="eyebrow">Secure Sign In</p>
+        <h1>Access your voting workspace</h1>
+        <p class="lead">Verified voters can cast ballots during the election window. Administrators can manage elections, candidates, voter access, and audit logs.</p>
+    </div>
+    <form method="post" class="card form-card">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="error-list">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Login</button>
+        <p class="muted">Need an account? <a href="{% url 'accounts:register' %}">Register as a voter</a>.</p>
+    </form>
+</section>
+{% endblock %}

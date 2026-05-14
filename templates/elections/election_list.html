@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Elections | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Election Directory</p>
+            <h1>Published and managed elections</h1>
+        </div>
+        {% if request.user.is_staff %}
+            <a class="button button-primary" href="{% url 'elections:create' %}">Create election</a>
+        {% endif %}
+    </div>
+
+    <div class="card stack">
+        {% for election in elections %}
+            <article class="list-row">
+                <div>
+                    <h2>{{ election.title }}</h2>
+                    <p>{{ election.description|truncatechars:130 }}</p>
+                    <p class="muted">{{ election.start_time|date:"M d, Y H:i" }} to {{ election.end_time|date:"M d, Y H:i" }}</p>
+                </div>
+                <div class="action-group">
+                    <span class="status-badge {% if election.is_open %}open{% elif election.has_ended %}closed{% elif election.is_published %}scheduled{% else %}draft{% endif %}">
+                        {{ election.status_label }}
+                    </span>
+                    <a class="button button-ghost" href="{% url 'elections:detail' election.slug %}">Open</a>
+                </div>
+            </article>
+        {% empty %}
+            <p class="muted">No elections available.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

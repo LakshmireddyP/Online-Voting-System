@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Voters | BallotHub{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Voter Registry</p>
+            <h1>Approve and review voters</h1>
+        </div>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Voter ID</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for voter in voters %}
+                        <tr>
+                            <td>{{ voter.full_name }}</td>
+                            <td>{{ voter.voter_id }}</td>
+                            <td>{{ voter.email }}</td>
+                            <td>{{ voter.department|default:"-" }}</td>
+                            <td>
+                                <span class="status-badge {% if voter.is_verified %}open{% else %}draft{% endif %}">
+                                    {% if voter.is_verified %}Verified{% else %}Pending{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a class="button button-ghost" href="{% url 'accounts:voter_detail' voter.pk %}">View details</a>
+                                    <form method="post" action="{% url 'accounts:toggle_verification' voter.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="button button-ghost">
+                                            {% if voter.is_verified %}Unverify{% else %}Verify{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">No voters registered yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
